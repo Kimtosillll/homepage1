@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 시작 페이지</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(145deg, #f0f4ff, #fafaff, #eef2ff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1a1a2e;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        /* 날씨 위젯 */
+        .weather-widget {
+            position: fixed;
+            top: 24px;
+            right: 28px;
+            background: #ffffff;
+            border: 2px solid #dde1f5;
+            border-radius: 20px;
+            padding: 14px 20px;
+            box-shadow: 0 4px 20px rgba(100, 110, 200, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 110px;
+        }
+
+        .weather-widget:hover {
+            border-color: #7c83e0;
+            box-shadow: 0 8px 28px rgba(92, 99, 216, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .weather-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .weather-temp {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #1a1a2e;
+        }
+
+        .weather-desc {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #9095ba;
+        }
+
+        .weather-location {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #b0b4cc;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .weather-detail {
+            display: none;
+            position: fixed;
+            top: 148px;
+            right: 28px;
+            background: #ffffff;
+            border: 2px solid #dde1f5;
+            border-radius: 20px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 28px rgba(92, 99, 216, 0.15);
+            min-width: 160px;
+            text-align: left;
+            z-index: 100;
+        }
+
+        .weather-detail.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .weather-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #6b6f8a;
+            border-bottom: 1px solid #f0f2ff;
+        }
+
+        .weather-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .weather-detail-row span:last-child {
+            color: #3a3d5c;
+            font-weight: 900;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 시계 - 크고 검정, 메인 역할 */
+        .time {
+            font-size: 5.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #1a1a2e;
+            text-shadow: 2px 4px 12px rgba(80, 80, 180, 0.08);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        /* 날짜 - 시계보다 작고 회색, 보조 역할 */
+        .date {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #9095ba;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .day-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #b0b4cc;
+            letter-spacing: 3px;
+            margin-bottom: 24px;
+        }
+
+        /* 인사말 */
+        .greeting {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            color: #3a3d5c;
+        }
+
+        /* 검색창 */
+        .search-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 2px solid #dde1f5;
+            border-radius: 50px;
+            padding: 14px 20px;
+            box-shadow: 0 4px 24px rgba(100, 110, 200, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: #7c83e0;
+            box-shadow: 0 4px 32px rgba(124, 131, 224, 0.2);
+        }
+
+        .search-icon {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            color: #9095ba;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1a1a2e;
+            font-size: 1.05rem;
+            font-weight: 700;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .search-input::placeholder {
+            color: #b0b4cc;
+            font-weight: 500;
+        }
+
+        .search-btn {
+            background: #5c63d8;
+            border: none;
+            color: white;
+            padding: 9px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #4a51c4;
+        }
+
+        /* 검색 엔진 선택 */
+        .engine-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 48px;
+        }
+
+        .engine-btn {
+            background: #ffffff;
+            border: 2px solid #dde1f5;
+            color: #9095ba;
+            padding: 6px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: all 0.25s;
+        }
+
+        .engine-btn:hover,
+        .engine-btn.active {
+            background: #5c63d8;
+            color: white;
+            border-color: #5c63d8;
+            box-shadow: 0 4px 14px rgba(92, 99, 216, 0.3);
+        }
+
+        /* 바로가기 */
+        .shortcuts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .shortcut {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #6b6f8a;
+            transition: all 0.3s;
+        }
+
+        .shortcut:hover {
+            color: #3a3d5c;
+            transform: translateY(-5px);
+        }
+
+        .shortcut-icon {
+            width: 62px;
+            height: 62px;
+            background: #ffffff;
+            border: 2px solid #dde1f5;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 14px rgba(100, 110, 200, 0.08);
+            transition: all 0.3s;
+        }
+
+        .shortcut:hover .shortcut-icon {
+            background: #f0f2ff;
+            border-color: #7c83e0;
+            box-shadow: 0 8px 24px rgba(92, 99, 216, 0.18);
+        }
+
+        .shortcut-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* 하단 */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            color: #b0b4cc;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 날씨 위젯 -->
+<div class="weather-widget" onclick="toggleWeatherDetail()" id="weatherWidget">
+    <div class="weather-top">
+        <div class="weather-icon" id="weatherIcon">⏳</div>
+        <div class="weather-temp" id="weatherTemp">--°</div>
+    </div>
+    <div class="weather-desc" id="weatherDesc">불러오는 중</div>
+    <div class="weather-location" id="weatherLocation">📍 확인 중</div>
+</div>
+
+<!-- 날씨 상세 -->
+<div class="weather-detail" id="weatherDetail">
+    <div class="weather-detail-row">
+        <span>체감온도</span>
+        <span id="feelsLike">--°C</span>
+    </div>
+    <div class="weather-detail-row">
+        <span>최고 / 최저</span>
+        <span id="tempRange">-- / --</span>
+    </div>
+    <div class="weather-detail-row">
+        <span>습도</span>
+        <span id="humidity">--%</span>
+    </div>
+    <div class="weather-detail-row">
+        <span>풍속</span>
+        <span id="windSpeed">-- m/s</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- 시계 (메인) -->
+    <div class="time" id="time">00:00:00</div>
+
+    <!-- 날짜 (보조) -->
+    <div class="date" id="date">날짜 로딩 중</div>
+    <div class="day-name" id="dayName">---</div>
+
+    <!-- 인사말 -->
+    <div class="greeting" id="greeting">안녕하세요 👋</div>
+
+    <!-- 검색창 -->
+    <div class="search-container">
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input
+                type="text"
+                class="search-input"
+                id="searchInput"
+                placeholder="검색어를 입력하세요..."
+                onkeydown="handleSearch(event)"
+            />
+            <button class="search-btn" onclick="doSearch()">검색</button>
+        </div>
+    </div>
+
+    <!-- 검색 엔진 선택 -->
+    <div class="engine-selector">
+        <button class="engine-btn active" onclick="setEngine('google', this)">Google</button>
+        <button class="engine-btn" onclick="setEngine('naver', this)">Naver</button>
+        <button class="engine-btn" onclick="setEngine('youtube', this)">YouTube</button>
+    </div>
+
+    <!-- 바로가기 -->
+    <div class="shortcuts">
+        <a href="https://www.youtube.com" target="_blank" class="shortcut">
+            <div class="shortcut-icon">▶️</div>
+            <span class="shortcut-label">YouTube</span>
+        </a>
+        <a href="https://www.naver.com" target="_blank" class="shortcut">
+            <div class="shortcut-icon">🟢</div>
+            <span class="shortcut-label">Naver</span>
+        </a>
+        <a href="https://www.instagram.com" target="_blank" class="shortcut">
+            <div class="shortcut-icon">📷</div>
+            <span class="shortcut-label">Instagram</span>
+        </a>
+        <a href="https://chat.openai.com" target="_blank" class="shortcut">
+            <div class="shortcut-icon">🤖</div>
+            <span class="shortcut-label">ChatGPT</span>
+        </a>
+    </div>
+
+</div>
+
+<div class="footer">나만의 시작 페이지 ✨</div>
+
+<script>
+    let currentEngine = 'google';
+    let weatherDetailOpen = false;
+
+    const engines = {
+        google: 'https://www.google.com/search?q=',
+        naver: 'https://search.naver.com/search.naver?query=',
+        youtube: 'https://www.youtube.com/results?search_query='
+    };
+
+    /* ── 날짜 & 시간 ── */
+    function updateDateTime() {
+        const now = new Date();
+
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('time').textContent = `${h}:${m}:${s}`;
+
+        const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        document.getElementById('date').textContent = `${year}년 ${month}월 ${day}일`;
+        document.getElementById('dayName').textContent = days[now.getDay()];
+
+        const hour = now.getHours();
+        let greetingText = '';
+        if (hour >= 5 && hour < 12) {
+            greetingText = '좋은 아침이에요 ☀️';
+        } else if (hour >= 12 && hour < 18) {
+            greetingText = '좋은 오후예요 🌤️';
+        } else if (hour >= 18 && hour < 22) {
+            greetingText = '좋은 저녁이에요 🌙';
+        } else {
+            greetingText = '늦은 밤이네요 🌟';
+        }
+        document.getElementById('greeting').textContent = greetingText;
+    }
+
+    /* ── 날씨 ── */
+    function getWeatherIcon(code, isDay) {
+        if (code === 0)  return isDay ? '☀️' : '🌙';
+        if (code <= 2)   return isDay ? '⛅' : '🌙';
+        if (code === 3)  return '☁️';
+        if (code <= 48)  return '🌫️';
+        if (code <= 57)  return '🌦️';
+        if (code <= 67)  return '🌧️';
+        if (code <= 77)  return '❄️';
+        if (code <= 82)  return '🌧️';
+        if (code <= 86)  return '🌨️';
+        if (code <= 99)  return '⛈️';
+        return '🌡️';
+    }
+
+    function getWeatherDesc(code) {
+        if (code === 0)  return '맑음';
+        if (code <= 2)   return '구름 조금';
+        if (code === 3)  return '흐림';
+        if (code <= 48)  return '안개';
+        if (code <= 57)  return '이슬비';
+        if (code <= 67)  return '비';
+        if (code <= 77)  return '눈';
+        if (code <= 82)  return '소나기';
+        if (code <= 86)  return '눈보라';
+        if (code <= 99)  return '천둥번개';
+        return '알 수 없음';
+    }
+
+    function fetchWeather(lat, lon, cityName) {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                const c = data.current;
+                const d = data.daily;
+                const temp   = Math.round(c.temperature_2m);
+                const feels  = Math.round(c.apparent_temperature);
+                const tMax   = Math.round(d.temperature_2m_max[0]);
+                const tMin   = Math.round(d.temperature_2m_min[0]);
+
+                document.getElementById('weatherIcon').textContent     = getWeatherIcon(c.weather_code, c.is_day);
+                document.getElementById('weatherTemp').textContent     = `${temp}°`;
+                document.getElementById('weatherDesc').textContent     = getWeatherDesc(c.weather_code);
+                document.getElementById('weatherLocation').textContent = `📍 ${cityName}`;
+                document.getElementById('feelsLike').textContent       = `${feels}°C`;
+                document.getElementById('tempRange').textContent       = `${tMax}° / ${tMin}°`;
+                document.getElementById('humidity').textContent        = `${c.relative_humidity_2m}%`;
+                document.getElementById('windSpeed').textContent       = `${c.wind_speed_10m.toFixed(1)} m/s`;
+            })
+            .catch(() => {
+                document.getElementById('weatherDesc').textContent     = '불러오기 실패';
+                document.getElementById('weatherLocation').textContent = '📍 알 수 없음';
+            });
+    }
+
+    function initWeather() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const { latitude: lat, longitude: lon } = pos.coords;
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ko`)
+                        .then(res => res.json())
+                        .then(data => {
+                            const addr = data.address;
+                            const city = addr.city || addr.town || addr.county || addr.state || '내 위치';
+                            fetchWeather(lat, lon, city);
+                        })
+                        .catch(() => fetchWeather(lat, lon, '내 위치'));
+                },
+                () => fetchWeather(37.5665, 126.9780, '서울')
+            );
+        } else {
+            fetchWeather(37.5665, 126.9780, '서울');
+        }
+    }
+
+    function toggleWeatherDetail() {
+        const detail = document.getElementById('weatherDetail');
+        weatherDetailOpen = !weatherDetailOpen;
+        detail.classList.toggle('show', weatherDetailOpen);
+    }
+
+    document.addEventListener('click', function (e) {
+        const widget = document.getElementById('weatherWidget');
+        const detail = document.getElementById('weatherDetail');
+        if (!widget.contains(e.target) && !detail.contains(e.target)) {
+            weatherDetailOpen = false;
+            detail.classList.remove('show');
+        }
+    });
+
+    /* ── 검색 ── */
+    function setEngine(engine, btn) {
+        currentEngine = engine;
+        document.querySelectorAll('.engine-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function doSearch() {
+        const query = document.getElementById('searchInput').value.trim();
+        if (query) {
+            window.open(engines[currentEngine] + encodeURIComponent(query), '_blank');
+        }
+    }
+
+    function handleSearch(event) {
+        if (event.key === 'Enter') doSearch();
+    }
+
+    /* ── 초기화 ── */
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    initWeather();
+    setInterval(initWeather, 10 * 60 * 1000);
+</script>
+
+</body>
+</html>
